@@ -1,0 +1,181 @@
+{
+  "info": {
+    "name": "API Connect — Usuários",
+    "description": "Coleção de testes da API Connect. Importe no Postman ou no Insomnia, suba o servidor com 'python app.py' e execute os quatro cenários na ordem. Cada requisição já traz o script de verificação do código de status esperado.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Criação com sucesso (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Cabecalho Location aponta para o recurso criado', function () {",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/api/usuarios/');",
+              "});",
+              "",
+              "pm.test('Envelope determinístico com sucesso=true', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo).to.have.all.keys('sucesso', 'dados', 'erros');",
+              "    pm.expect(corpo.sucesso).to.eql(true);",
+              "    pm.expect(corpo.erros).to.eql([]);",
+              "    pm.expect(corpo.dados).to.have.property('id');",
+              "});",
+              "",
+              "pm.collectionVariables.set('id_criado', pm.response.json().dados.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Marina Lopes\",\n  \"email\": \"marina@connect.dev\",\n  \"cargo\": \"Product Owner\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Cadastro de um novo usuário enviando nome e e-mail no corpo da requisição."
+      }
+    },
+    {
+      "name": "2 · Falha na criação — sem o campo e-mail (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Envelope determinístico com sucesso=false', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo).to.have.all.keys('sucesso', 'dados', 'erros');",
+              "    pm.expect(corpo.sucesso).to.eql(false);",
+              "    pm.expect(corpo.dados).to.eql(null);",
+              "});",
+              "",
+              "pm.test('O erro aponta o campo email', function () {",
+              "    pm.expect(pm.response.json().erros[0].campo).to.eql('email');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Usuario Sem Email\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Tentativa de cadastro com objeto JSON que não contém o campo de e-mail."
+      }
+    },
+    {
+      "name": "3 · Listagem geral (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Content-Type application/json', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "",
+              "pm.test('dados e um array de registros', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo.sucesso).to.eql(true);",
+              "    pm.expect(corpo.dados).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Método GET na raiz do recurso para obter todos os registros cadastrados."
+      }
+    },
+    {
+      "name": "4 · Falha na busca — ID inexistente (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Resposta de erro em JSON, nao em HTML', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "",
+              "pm.test('Mensagem de recurso nao encontrado', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo.sucesso).to.eql(false);",
+              "    pm.expect(corpo.erros[0].mensagem).to.include('nao encontrado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios/999",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios", "999"]
+        },
+        "description": "Busca de um usuário por um ID que comprovadamente não existe na estrutura."
+      }
+    }
+  ]
+}

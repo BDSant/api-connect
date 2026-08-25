@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "API Connect — Usuários (conjunto 2)",
+    "description": "Segundo conjunto de testes da API Connect, com valores diferentes do primeiro. Suba o servidor com 'python app.py' e execute as requisições na ordem 1 → 2 → 3 → 4. A requisição 5 é opcional e apaga o usuário criado, permitindo repetir a coleção do zero quantas vezes quiser.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "id_criado",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_inexistente",
+      "value": "8471",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Criação com sucesso — Rafael Monteiro (201 Created)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test('Cabecalho Location aponta para o recurso criado', function () {",
+              "    pm.expect(pm.response.headers.get('Location')).to.include('/api/usuarios/');",
+              "});",
+              "",
+              "pm.test('Envelope determinístico com sucesso=true', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo).to.have.all.keys('sucesso', 'dados', 'erros');",
+              "    pm.expect(corpo.sucesso).to.eql(true);",
+              "    pm.expect(corpo.erros).to.eql([]);",
+              "});",
+              "",
+              "pm.test('Os dados enviados foram persistidos', function () {",
+              "    const dados = pm.response.json().dados;",
+              "    pm.expect(dados.nome).to.eql('Rafael Monteiro');",
+              "    pm.expect(dados.email).to.eql('rafael.monteiro@connect.dev');",
+              "    pm.expect(dados).to.have.property('id');",
+              "});",
+              "",
+              "pm.collectionVariables.set('id_criado', pm.response.json().dados.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Rafael Monteiro\",\n  \"email\": \"rafael.monteiro@connect.dev\",\n  \"cargo\": \"Engenheiro de Dados\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Cadastro de um novo usuário enviando nome e e-mail no corpo da requisição. Espera-se 201 Created."
+      }
+    },
+    {
+      "name": "2 · Falha na criação — JSON sem o campo e-mail (400 Bad Request)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 Bad Request', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test('Envelope determinístico com sucesso=false', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo).to.have.all.keys('sucesso', 'dados', 'erros');",
+              "    pm.expect(corpo.sucesso).to.eql(false);",
+              "    pm.expect(corpo.dados).to.eql(null);",
+              "});",
+              "",
+              "pm.test('O erro identifica o campo ausente', function () {",
+              "    const erros = pm.response.json().erros;",
+              "    pm.expect(erros).to.have.lengthOf.at.least(1);",
+              "    pm.expect(erros[0].campo).to.eql('email');",
+              "});",
+              "",
+              "pm.test('Nenhum registro foi criado', function () {",
+              "    pm.expect(pm.response.headers.get('Location')).to.eql(null);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Beatriz Camargo\",\n  \"cargo\": \"Designer\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Tentativa de cadastro com objeto JSON que omite o campo de e-mail. Espera-se 400 Bad Request."
+      }
+    },
+    {
+      "name": "3 · Listagem geral (200 OK)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Content-Type application/json', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "",
+              "pm.test('dados e um array de registros', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo.sucesso).to.eql(true);",
+              "    pm.expect(corpo.dados).to.be.an('array');",
+              "    pm.expect(corpo.dados.length).to.be.above(0);",
+              "});",
+              "",
+              "pm.test('O usuario criado no passo 1 aparece na listagem', function () {",
+              "    const emails = pm.response.json().dados.map(function (u) { return u.email; });",
+              "    pm.expect(emails).to.include('rafael.monteiro@connect.dev');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios"]
+        },
+        "description": "Método GET na raiz do recurso para obter todos os registros cadastrados. Espera-se 200 OK."
+      }
+    },
+    {
+      "name": "4 · Falha na busca — ID inexistente 8471 (404 Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test('Resposta de erro em JSON, nao a pagina HTML padrao', function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+              "});",
+              "",
+              "pm.test('Mensagem de recurso nao encontrado', function () {",
+              "    const corpo = pm.response.json();",
+              "    pm.expect(corpo.sucesso).to.eql(false);",
+              "    pm.expect(corpo.dados).to.eql(null);",
+              "    pm.expect(corpo.erros[0].mensagem).to.include('nao encontrado');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios/{{id_inexistente}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios", "{{id_inexistente}}"]
+        },
+        "description": "Busca de um usuário por um ID que comprovadamente não existe na estrutura. Espera-se 404 Not Found."
+      }
+    },
+    {
+      "name": "5 · Limpeza opcional — remove o usuário criado (204 No Content)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 204 No Content', function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test('Resposta 204 nao possui corpo', function () {",
+              "    pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/usuarios/{{id_criado}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "usuarios", "{{id_criado}}"]
+        },
+        "description": "Apaga o usuário criado no passo 1, devolvendo a base ao estado inicial. Execute apenas se quiser repetir a coleção — sem isso, uma segunda execução do passo 1 devolve 409 Conflict por e-mail duplicado."
+      }
+    }
+  ]
+}

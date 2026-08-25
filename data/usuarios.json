@@ -1,0 +1,14 @@
+[
+  {
+    "id": 1,
+    "nome": "Ana Ribeiro",
+    "email": "ana@connect.dev",
+    "cargo": "Analista"
+  },
+  {
+    "id": 2,
+    "nome": "Bruno Tavares",
+    "email": "bruno@connect.dev",
+    "cargo": "Desenvolvedor"
+  }
+]

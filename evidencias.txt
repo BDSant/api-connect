@@ -1,0 +1,106 @@
+==================== CENARIO 1 — CRIACAO COM SUCESSO ====================
+POST /api/usuarios   body: {"nome":"Marina Lopes","email":"marina@connect.dev","cargo":"Product Owner"}
+HTTP/1.1 201 CREATED
+Server: Werkzeug/3.1.8 Python/3.11.15
+Date: Tue, 25 Aug 2026 20:32:10 GMT
+Content-Type: application/json
+Content-Length: 160
+Location: /api/usuarios/3
+Access-Control-Allow-Origin: *
+Connection: close
+
+{
+  "dados": {
+    "cargo": "Product Owner",
+    "email": "marina@connect.dev",
+    "id": 3,
+    "nome": "Marina Lopes"
+  },
+  "erros": [],
+  "sucesso": true
+}
+
+--- STATUS: 201 | tempo: 0.004809s | tamanho: 160B
+
+============ CENARIO 2 — FALHA NA CRIACAO (SEM O CAMPO EMAIL) ===========
+POST /api/usuarios   body: {"nome":"Usuario Sem Email"}
+HTTP/1.1 400 BAD REQUEST
+Server: Werkzeug/3.1.8 Python/3.11.15
+Date: Tue, 25 Aug 2026 20:32:10 GMT
+Content-Type: application/json
+Content-Length: 144
+Access-Control-Allow-Origin: *
+Connection: close
+
+{
+  "dados": null,
+  "erros": [
+    {
+      "campo": "email",
+      "mensagem": "o campo 'email' e obrigatorio"
+    }
+  ],
+  "sucesso": false
+}
+
+--- STATUS: 400 | tempo: 0.002315s | tamanho: 144B
+
+==================== CENARIO 3 — LISTAGEM GERAL =========================
+GET /api/usuarios
+HTTP/1.1 200 OK
+Server: Werkzeug/3.1.8 Python/3.11.15
+Date: Tue, 25 Aug 2026 20:32:10 GMT
+Content-Type: application/json
+Content-Length: 423
+Access-Control-Allow-Origin: *
+Connection: close
+
+{
+  "dados": [
+    {
+      "cargo": "Analista",
+      "email": "ana@connect.dev",
+      "id": 1,
+      "nome": "Ana Ribeiro"
+    },
+    {
+      "cargo": "Desenvolvedor",
+      "email": "bruno@connect.dev",
+      "id": 2,
+      "nome": "Bruno Tavares"
+    },
+    {
+      "cargo": "Product Owner",
+      "email": "marina@connect.dev",
+      "id": 3,
+      "nome": "Marina Lopes"
+    }
+  ],
+  "erros": [],
+  "sucesso": true
+}
+
+--- STATUS: 200 | tempo: 0.002864s | tamanho: 423B
+
+============== CENARIO 4 — FALHA NA BUSCA (ID INEXISTENTE) ==============
+GET /api/usuarios/999
+HTTP/1.1 404 NOT FOUND
+Server: Werkzeug/3.1.8 Python/3.11.15
+Date: Tue, 25 Aug 2026 20:32:10 GMT
+Content-Type: application/json
+Content-Length: 134
+Access-Control-Allow-Origin: *
+Connection: close
+
+{
+  "dados": null,
+  "erros": [
+    {
+      "campo": null,
+      "mensagem": "usuario nao encontrado"
+    }
+  ],
+  "sucesso": false
+}
+
+--- STATUS: 404 | tempo: 0.002310s | tamanho: 134B
